@@ -93,9 +93,9 @@ bin/vdl      CLI
 install.sh   ホスト登録 + シンボリックリンク
 ```
 
-## 公開前の確認
+## ライセンス
 
-本プロジェクトのライセンスおよび権利者の確認は未了です。`extension/vendor/hls.min.js` は hls.js 1.7.4 を含み、同梱する `extension/vendor/HLS-LICENSE.txt` は上流のライセンスです。これは公式 npm パッケージ `hls.js@1.7.4` の `dist/hls.light.min.js` と SHA-256 が一致する light ビルドです。上流の full ビルドとは異なります。利用する動画の権利とサービスの利用条件を確認してください。
+本プロジェクトは [MIT License](LICENSE) で公開します。`extension/vendor/hls.min.js` は hls.js 1.7.4 を含み、同梱する `extension/vendor/HLS-LICENSE.txt` に上流の著作権表示、`extension/vendor/APACHE-2.0.txt` に Apache License 2.0 の全文を収録しています。これは公式 npm パッケージ `hls.js@1.7.4` の `dist/hls.light.min.js` と SHA-256 が一致する light ビルドです。上流の full ビルドとは異なります。利用する動画の権利とサービスの利用条件を確認してください。
 
 ## 動作テスト
 
