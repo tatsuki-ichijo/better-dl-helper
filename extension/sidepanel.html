@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --orange: #f0562d;
+        --ink: #1c1c1e;
+        --muted: #7a7a7a;
+        --line: #e6e6e6;
+      }
+      body {
+        margin: 0;
+        font: 13px/1.5 -apple-system, "Hiragino Sans", sans-serif;
+        color: var(--ink);
+        min-width: 300px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      header .logo {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        border-radius: 4px;
+        background: var(--orange);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+      }
+      header h1 {
+        font-size: 13px;
+        margin: 0;
+        font-weight: 600;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      header a {
+        color: var(--muted);
+        font-size: 11px;
+        text-decoration: none;
+        flex: none;
+      }
+      #streams {
+        padding: 4px 8px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 128px 1fr auto;
+        gap: 10px;
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--line);
+        align-items: start;
+      }
+      .thumb {
+        position: relative;
+        width: 128px;
+        height: 72px;
+        background: #16161a;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .thumb video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .thumb .st {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9a9aa2;
+        font-size: 11px;
+        text-align: center;
+        padding: 4px;
+      }
+      .badges {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        background: var(--orange);
+        border-radius: 3px;
+        padding: 1px 5px;
+      }
+      .badge.dash { background: #7c3aed; }
+      .badge.video { background: #0891b2; }
+      .badge.live { background: #dc2626; }
+      .badge.rec { background: #16a34a; }
+      .meta { min-width: 0; }
+      .meta .ttl {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 3px;
+      }
+      input.name {
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 12px;
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        margin-bottom: 3px;
+      }
+      .sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .live-opt { font-size: 11px; color: var(--muted); }
+      button.dl {
+        border: 0;
+        border-radius: 6px;
+        background: var(--orange);
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+        padding: 8px 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.dl:disabled { opacity: 0.5; cursor: default; }
+      button.dl.done { background: #16a34a; }
+      button.dl.err { background: #dc2626; }
+      button.dl.busy { background: #9ca3af; }
+      .btncol { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 22px; }
+      .relink { font-size: 10px; color: var(--muted); cursor: pointer; text-decoration: underline; }
+      .prog { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+      .prog .bar { flex: 1; min-width: 40px; }
+      .pct { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #empty { padding: 16px 10px; color: var(--muted); }
+      #generic-wrap { padding: 8px 10px; }
+      #generic {
+        width: 100%;
+        border: 1px solid var(--orange);
+        color: var(--orange);
+        background: #fff;
+        border-radius: 6px;
+        font-size: 12px;
+        padding: 7px 0;
+        cursor: pointer;
+      }
+      #jobs { padding: 2px 10px 12px; font-size: 12px; }
+      #jobs .job { margin: 3px 0; }
+      #jobs .running { color: #1d4ed8; }
+      #jobs .done { color: #16a34a; }
+      #jobs .error { color: #dc2626; }
+      #jobs .stopped { color: var(--muted); }
+      .bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 2px; }
+      .bar i { display: block; height: 100%; background: var(--orange); transition: width 0.3s; }
+      .sechead {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin: 10px 2px 6px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+      }
+      /* ---- ダウンロード履歴 (VDH の Complete リスト風) ---- */
+      .histhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        margin: 12px 2px 4px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+      }
+      .hrow { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+      .fav { width: 16px; height: 16px; flex: none; }
+      .hinfo { flex: 1; min-width: 0; }
+      .hname { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hdom { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hbtn {
+        border: 0;
+        border-radius: 5px;
+        background: #f0f0f2;
+        font-size: 11px;
+        padding: 4px 7px;
+        cursor: pointer;
+        flex: none;
+      }
+      .hbtn:hover { background: #e2e2e6; }
+      .hbtn.play { background: #dcfce7; color: #166534; font-weight: 700; }
+      .hbtn.play:hover { background: #bbf7d0; }
+      footer {
+        position: sticky;
+        bottom: 0;
+        background: #fff;
+        border-top: 1px solid var(--line);
+        padding: 6px 10px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">▼</span>
+      <h1 id="title">読み込み中…</h1>
+      <a id="clear" href="#">クリア</a>
+    </header>
+    <div id="streams"></div>
+    <div id="empty" hidden>このページではメディアを検出していません。動画/配信を再生してからパネルを開き直してください。</div>
+    <div id="history" class="hist"></div>
+    <div id="jobs"></div>
+    <div id="generic-wrap"><button id="generic">ページ全体を yt-dlp でダウンロード (2時間制限なし)</button></div>
+    <footer>
+      <span id="extid"></span> プレビューは先頭約5秒のみ読み込み・ループ再生。ページ遷移後も「前ページのメディア」セクションで進捗とプレビューをキープします(パネルを閉じるとDLは停止)。
+    </footer>
+    <script src="vendor/hls.min.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

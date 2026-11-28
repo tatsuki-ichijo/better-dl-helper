@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# vdl — Video Downloader Light: Video DownloadHelper の 2時間制限に抗議する CLI
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+vdl — HLS(m3u8)/MP4/MPD を yt-dlp + ffmpeg で無制限ダウンロード
+
+使い方: vdl [オプション] URL [ファイル名]
+  -c        Cookie を Chrome から取得 (--cookies-from-browser chrome)
+  -l        ライブ配信を配信開始から切り出し (--live-from-start)
+  -d DIR    保存先ディレクトリ (既定: ~/Downloads)
+  -x FMT    yt-dlp フォーマット指定 (既定: bv*+ba/b)
+  -q        進捗表示なし
+  -h        このヘルプ
+
+例:
+  vdl https://example.com/video/master.m3u8
+  vdl https://example.com/video/master.m3u8 番組名
+  vdl -c https://site.example/protected.m3u8   # 403 が出たら -c
+  vdl https://vimeo.com/123456789               # 一般サイトも yt-dlp 経由で
+
+制限: DRM (FairPlay/Widevine) 済みの HLS は復号不可 (ffmpeg の限界)。
+EOF
+}
+
+DIR="$HOME/Downloads"; COOKIES=""; LIVE=""; FMT="bv*+ba/b"; QUIET=""
+while getopts ":cld:x:qh" opt; do
+  case "$opt" in
+    c) COOKIES=1 ;;
+    l) LIVE=1 ;;
+    d) DIR="$OPTARG" ;;
+    x) FMT="$OPTARG" ;;
+    q) QUIET=1 ;;
+    h) usage; exit 0 ;;
+    \?) echo "不明なオプション: -$OPTARG" >&2; usage >&2; exit 1 ;;
+    :) echo "オプションに引数が必要: -$OPTARG" >&2; exit 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+URL="${1:-}"; NAME="${2:-}"
+[ -n "$URL" ] || { usage >&2; exit 1; }
+command -v yt-dlp >/dev/null || { echo "yt-dlp が見つかりません: brew install yt-dlp" >&2; exit 1; }
+command -v ffmpeg >/dev/null || { echo "ffmpeg が見つかりません: brew install ffmpeg" >&2; exit 1; }
+
+# m3u8/直接メディア URL から名前を推定 (タイトルメタデータがない場合)
+if [ -z "$NAME" ]; then
+  case "$(printf '%s' "$URL" | tr 'A-Z' 'a-z')" in
+    *\.m3u8*|*\.m3u8\?*|*\.mp4*|*\.mpd*|*\.mov*|*\.mkv*|*\.webm*)
+      base=$(printf '%s' "$URL" | sed -E 's/[?#].*$//')
+      leaf="${base##*/}"
+      leaf="${leaf%.*}"
+      NAME=$(printf '%s' "$leaf" | tr '/:*?"<>|%' '         ' | sed -E 's/[[:space:]]+/ /g; s/^ +| +$//g' | cut -c1-80)
+      ;;
+  esac
+fi
+
+ARGS=(-f "$FMT" --no-playlist -N 8 --remux mp4)
+[ -n "$COOKIES" ] && ARGS+=(--cookies-from-browser chrome)
+[ -n "$LIVE" ] && ARGS+=(--live-from-start)
+[ -n "$QUIET" ] && ARGS+=(--no-progress)
+mkdir -p "$DIR"
+if [ -n "$NAME" ]; then
+  ARGS+=(-o "$DIR/$NAME.%(ext)s")
+else
+  ARGS+=(-o "$DIR/%(title).80B.%(ext)s")
+fi
+
+echo "→ $DIR" >&2
+# yt-dlp は optparse 系なので `--` 区切りは URL と誤認されて壊れる。URL は必ず http(s) 校验済み
+exec yt-dlp "${ARGS[@]}" "$URL"
