@@ -81,15 +81,6 @@ chrome.tabs.onRemoved.addListener((tabId) =>
 
 // ---- サイドパネル ----
 
-function enableSidePanel(details) {
-  const windowId = details && details.windowId;
-  chrome.sidePanel
-    .setOptions({ windowId, path: "sidepanel.html", enabled: true })
-    .catch(() => {});
-}
-chrome.runtime.onInstalled.addListener(enableSidePanel);
-chrome.runtime.onStartup.addListener(enableSidePanel);
-
 chrome.action.onClicked.addListener(async (tab) => {
   try {
     await chrome.sidePanel.open({ windowId: tab.windowId });
