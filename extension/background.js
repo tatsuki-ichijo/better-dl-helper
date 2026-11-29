@@ -28,7 +28,7 @@ function classify(details) {
   if (/\.mpd$/i.test(path) || /dash\+xml/.test(ct)) return { kind: "dash", ct, size };
   if (
     /\.(mp4|mov|m4v|mkv|webm|qt)$/i.test(path) ||
-    /(video\/mp4|video\/quicktime|video\/webm|video\/x-matroska)/.test(ct)
+    /(video\/mp4|video\/quicktime|video\/webm|video\/x-matroska|application\/vnd\.yt-ump)/.test(ct)
   )
     return { kind: "video", ct, size };
   return null; // .ts/.m4s セグメント・画像・スクリプト等は対象外
@@ -57,7 +57,10 @@ chrome.webRequest.onResponseStarted.addListener(
       chrome.action.setBadgeBackgroundColor({ tabId: details.tabId, color: "#F0562D" });
     });
   },
-  { urls: ["<all_urls>"] }
+  { urls: ["<all_urls>"] },
+  // Chrome 148+ では第3引数 "responseHeaders" を明示しないと
+  // onResponseStarted にレスポンスヘッダが入らない (Content-Type 判定の要)
+  ["responseHeaders"]
 );
 
 // ページ遷移: 旧ページのメディアリストを捨てず prev_ に退避する。
