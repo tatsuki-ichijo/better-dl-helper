@@ -241,16 +241,27 @@ function openInFinder(path) {
   nativeCmd("open", path);
 }
 async function startDL(s, nameInput, state) {
+  // YouTube 保護コンテナ(yt-ump)の生行はセグメント流で、直接 yt-dlp すると
+  // unknown_video. のようなゴミ名になる。行DLでもページ全体(TAB.url)ダウンロードに代替する
+  const ump = /yt-ump/.test(s.ct || "");
+  if (ump) {
+    const running = (await loadJobs()).find((j) => j.generic && j.url === TAB.url && j.status === "running");
+    if (running) {
+      rowJob.set(s.url, { status: "running", pct: 0, msg: "" });
+      renderAll();
+      return;
+    }
+  }
   const job = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    url: s.url,
-    name: await uniqueName(nameInput.value.trim() || urlBasename(s.url)),
+    url: ump ? TAB.url : s.url,
+    name: ump ? TAB.title || urlBasename(TAB.url) : await uniqueName(nameInput.value.trim() || urlBasename(s.url)),
     dir: "",
     referer: TAB.url || "",
     ua: navigator.userAgent,
     cookies: await cookieHeaderFor([s.url, TAB.url]),
     live: state.live,
-    generic: false,
+    generic: ump,
   };
   const jobs = await loadJobs();
   jobs.push({ ...job, status: "running", pct: 0, speed: "", msg: "", path: "", ts: Date.now() });
