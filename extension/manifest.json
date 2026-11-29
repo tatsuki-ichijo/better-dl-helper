@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Video DL (m3u8 無制限)",
-  "version": "0.3.2",
-  "description": "HLS(m3u8)/MP4/MPDを検出し、プレビュー付きサイドパネルからローカルのyt-dlp+ffmpegで無制限ダウンロード",
+  "version": "0.4.0",
+  "description": "HLS(m3u8)/MP4/MPDを検出し、プレビュー付きサイドパネルからローカルのyt-dlp+ffmpegで無制限ダウンロード。YouTube字幕のテキスト保存にも対応",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxIDVNd+bdnMsMrPF/jbZL3C8A0N1YZwrYQhtcH7b4WeT4k7KN9YbskoKUkAzh2+4553SpvmLddTDFNQRezNE/CwLXRxh0aayhuyl87KIwqgTRZBirAL9KrV+S5XQd/wmvCoeQKJgqYloAvO4KNM1Dv0IfKBiM0b/E3msfarWwwrYMyj4wL/g24qoTYTW5slen1LHpmvzO1HHbZCjkcW3xVo0MrThDdxDN6raDr8R4GoZ5D2lEo4M0F8mIgGZ7oefUI0HZwrDaOyACj/Bl/fZjNwb8M3NvZXBCpTZVXFGN6PabkeD1A2kTaFsl3pv67PJUrP6OA155AHfZxINvVbXkwIDAQAB",
   "action": {
     "default_title": "Video DL (m3u8 無制限)"

@@ -151,6 +151,27 @@
       .prog .bar { flex: 1; min-width: 40px; }
       .pct { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #empty { padding: 16px 10px; color: var(--muted); }
+      #subs { margin: 8px 10px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+      #subs h2 { margin: 0 0 6px; font-size: 12px; }
+      #subs-title { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
+      #subs-pick { display: flex; gap: 6px; margin-bottom: 6px; }
+      #subs-pick[hidden] { display: none; }
+      #subs-track { flex: 1; min-width: 0; font-size: 12px; }
+      #subs-check {
+        width: 100%;
+        border: 1px solid var(--orange);
+        color: var(--orange);
+        background: #fff;
+        border-radius: 6px;
+        font-size: 12px;
+        padding: 6px 0;
+        cursor: pointer;
+      }
+      #subs-check:disabled { opacity: 0.5; cursor: default; }
+      #subs-msg { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+      #subs-msg:not(:empty) { margin-top: 6px; }
+      #subs-msg.error { color: #dc2626; }
+      #subs-msg.done { color: #16a34a; }
       #generic-wrap { padding: 8px 10px; }
       #generic {
         width: 100%;
@@ -224,6 +245,16 @@
       <h1 id="title">読み込み中…</h1>
       <a id="clear" href="#">クリア</a>
     </header>
+    <section id="subs" hidden>
+      <h2>YouTube 字幕・文字起こし</h2>
+      <div id="subs-title"></div>
+      <div id="subs-pick" hidden>
+        <select id="subs-track" aria-label="字幕の言語と種類"></select>
+        <button id="subs-save" class="dl">テキストを保存</button>
+      </div>
+      <button id="subs-check">字幕を確認</button>
+      <div id="subs-msg" role="status"></div>
+    </section>
     <div id="streams"></div>
     <div id="empty" hidden>このページではメディアを検出していません。動画/配信を再生してからパネルを開き直してください。</div>
     <div id="history" class="hist"></div>
@@ -234,5 +265,6 @@
     </footer>
     <script src="vendor/hls.min.js"></script>
     <script src="sidepanel.js"></script>
+    <script src="transcript.js"></script>
   </body>
 </html>

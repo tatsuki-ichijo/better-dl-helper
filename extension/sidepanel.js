@@ -400,8 +400,9 @@ function renderHistory() {
     box.append(nm, dm);
     const bPlay = document.createElement("button");
     bPlay.className = "hbtn play";
-    bPlay.textContent = "▶ Play";
-    bPlay.title = "プレイヤーで開く";
+    const isText = (info.path || "").endsWith(".txt");
+    bPlay.textContent = isText ? "開く" : "▶ Play";
+    bPlay.title = isText ? "テキストを開く" : "プレイヤーで開く";
     bPlay.addEventListener("click", () => nativeCmd("play", info.path));
     const bFind = document.createElement("button");
     bFind.className = "hbtn";

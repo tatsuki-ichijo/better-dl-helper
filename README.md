@@ -10,6 +10,7 @@ Video DownloadHelper の「無料枠: 詳細ダウンロードは 3 回まで、
   ブラウザから引き継いで、ローカルの `yt-dlp` + `ffmpeg` に渡す。
   回数の制限なし。保存先は `~/Downloads`。
 - **CLI `vdl`**: 拡張なしでも同じエンジンを使える。
+- **YouTube 字幕・文字起こし**: 開いている動画の手動字幕・自動生成字幕を言語を選んでテキスト保存。
 
 ## インストール
 
@@ -50,6 +51,31 @@ bash install.sh
 - 下部「ページ全体を yt-dlp でダウンロード」— 検出されないサイト (YouTube 等) の逃げ道
 - **パネルを閉じると進行中のダウンロードは停止します** (VDH と同じ挙動)
 
+### YouTube の字幕・文字起こしを保存
+
+1. YouTube の動画ページ (通常の動画 / Shorts / ライブのアーカイブ) を開き、サイドパネルを開く
+2. 「YouTube 字幕・文字起こし」欄の **字幕を確認** を押す (数秒〜数十秒)
+3. 言語を選んで **テキストを保存**
+
+- 選択肢は **手動字幕** (投稿者などが用意したもの) と **自動生成字幕** (YouTube の音声認識) に分かれます。
+  初期選択は 日本語の手動字幕 → 動画の言語の手動字幕 → 動画の言語の自動生成 → 日本語の自動生成 → 先頭 の順
+- 保存先は `~/Downloads/タイトル [動画ID].言語.manual|auto.txt` (UTF-8)。同名があれば `-2`, `-3` …
+- 中身は字幕の本文だけです (時刻なし。改行は字幕の区切りのまま)
+- 字幕がない動画は「取得できる字幕・文字起こしがありません」と表示します
+- **ログイン情報は使いません**: この機能は Cookie を読まず、yt-dlp にも渡しません
+  (yt-dlp のユーザー設定ファイルも読み込みません)。ホストに送るのは動画 ID・言語・種類・タイトルだけです
+
+制限:
+
+- 非公開・メンバー限定・年齢制限など、ログインが必要な動画は取得できません
+- YouTube の**自動翻訳**字幕は対象外です (手動字幕と、音声認識の原文のみ)
+- 配信中・配信前のライブは字幕を取得できないことがあります
+- YouTube の仕様変更・アクセス制限 (429 / ボット確認) で失敗することがあります。`brew upgrade yt-dlp` で直る場合があります
+- 自動生成字幕には誤認識が含まれ、行の区切りは文の区切りと一致しません
+
+以前の版から更新した場合は `chrome://extensions` で拡張を再読み込みしてください。
+ホストは `install.sh` を実行したフォルダのものが使われるため、フォルダが変わるなら `bash install.sh` も再実行します。
+
 プレビューについて: HLS は hls.js で再生するため、CDN が CORS ヘッダを返すサイトでのみ
 動きます (失敗時は「プレビュー不可」表示。ダウンロード自体は影響なし)。
 
@@ -69,6 +95,7 @@ vdl https://vimeo.com/123456789 ビデオ名       # 一般サイト + ファイ
 | 症状 | 対処 |
 | --- | --- |
 | 「ネイティブホスト未インストール?」 | `install.sh` を再実行。`ls ~/Library/Application\ Support/Google/Chrome/NativeMessagingHosts/` に `com.bettervdl.json` があるか |
+| 字幕で「ネイティブホストが古い版です」 | このフォルダで `bash install.sh` を再実行 (ホストが別フォルダの旧版を指している) |
 | Manifest file is missing | 読み込むフォルダは `extension` サブフォルダ |
 | 同一行/同名の連打DL | v0.2.2 で連打対策済み:保存名は自動で `-2`/`-3`、一時ファイル(.part)はプロセス別に分離。X(Twitter)の MP4 行は「1行=1フラグメント」なので、全編は HLS マスター行の DL で |
 | 403 / 401 | サイトが Cookie/セッションを要求。CLI なら `-c`、拡張なら自動で渡るハズ |
@@ -87,8 +114,8 @@ bash uninstall.sh
 ## 構成
 
 ```
-extension/   MV3 拡張 (manifest / background.js / sidepanel.html+js / vendor/hls.js / icons)
-host/        ネイティブホスト (vdl_host.py, install.sh が run.sh を生成)
+extension/   MV3 拡張 (manifest / background.js / sidepanel.html+js / transcript.js / vendor/hls.js / icons)
+host/        ネイティブホスト (vdl_host.py + transcript.py, install.sh が run.sh を生成)
 bin/vdl      CLI
 install.sh   ホスト登録 + シンボリックリンク
 ```
@@ -100,3 +127,10 @@ install.sh   ホスト登録 + シンボリックリンク
 ## 動作テスト
 
 `python3 test_host.py` は ffmpeg でテスト映像を生成し、localhost の HLS をネイティブホスト経由でダウンロードして ffprobe で検証します。Python 3、yt-dlp、ffmpeg、ffprobe が必要です。
+
+字幕機能のテストはネットワーク不要です (ホストは偽の yt-dlp で実行)。
+
+```bash
+python3 test_transcript.py   # 字幕の選別・テキスト化・ホストの応答・Cookie を渡さないこと
+node test_transcript.js      # YouTube URL の判定・言語ラベル (Node.js が必要)
+```

@@ -7,6 +7,7 @@ Chrome 拡張から 1 リクエスト受けて yt-dlp を起動し、進捗/完�
 プロトコル (chrome.runtime.connectNative):
   -> {url, name, dir, referer, ua, cookies, live, generic}
   <- {status: "progress"|"done"|"error", pct, speed, msg, path}
+YouTube 字幕 (cmd: subs_list / subs_save) は transcript.py を参照。
 """
 import glob
 import json
@@ -17,6 +18,8 @@ import struct
 import subprocess
 import sys
 import time
+
+import transcript
 
 PCT_RE = re.compile(r"\[download\]\s+([0-9.]+)%")
 SPEED_RE = re.compile(r"at\s+([0-9.]+\s*[KMGT]?i?B/s)")
@@ -95,6 +98,10 @@ def find_output(out_dir, name, since_ts):
 
 
 def run(job):
+    # YouTube の字幕一覧 / テキスト保存 (Cookie は使わない)
+    if job.get("cmd") in ("subs_list", "subs_save"):
+        return send_message(transcript.handle(job))
+
     # ファイル操作: open=Finderで表示 / play=プレイヤーで再生 / rm=ファイル削除
     if job.get("cmd") in ("open", "play", "rm"):
         p = job.get("path") or ""
